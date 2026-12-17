@@ -1,0 +1,42 @@
+{% extends "base.html"%}
+{%block content%}
+
+<h2> your History </h2>
+{% for r in reports %}
+<div class="card">
+    <p><strong> resume preview </strong></p>
+    <p>{{ r.resume[:150] }}</p>
+    <hr>
+
+
+<H3>Skills</H3>
+     <ul>
+        {% for s in r.result.get("skills", []) %}
+          <li>{{s}}</li>
+        {% endfor %}
+     </ul>
+<H3>Missing Skills</H3>
+      <ul>
+        {% for s in r.result.get("missing_skills", []) %}
+          <li>{{s}}</li>
+        {% endfor %}
+     </ul>
+
+<H3>Roadmap</H3>
+      <ul>
+        {% for s in r.result.get("roadmap", []) %}
+          <li>{{s}}</li>
+        {% endfor %}
+     </ul>
+
+     <H3>Interview Questions List</H3>
+      <ul>
+        {% for s in r.result.get("interview_questions", []) %}
+          <li>{{s}}</li>
+        {% endfor %}
+     </ul>
+</div>
+{% endfor %}
+{%endblock%}
+
+

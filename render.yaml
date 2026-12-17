@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ai-career-copilot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn aap:app
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
