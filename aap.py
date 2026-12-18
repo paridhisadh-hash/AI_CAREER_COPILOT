@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, session
 from dotenv import load_dotenv
+from sqlalchemy import func
 from db import Base, engine, SessionLocal
 import models
 from ai import analyze_resume
@@ -27,13 +28,23 @@ def home():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
-        email = request.form.get("email")
-        password = request.form.get("password")
+        email = (request.form.get("email") or "").strip().lower()
+        password = (request.form.get("password") or "").strip()
+        if not email or not password:
+            return render_template("signup.html", error="Email and password are required.")
+
         db = SessionLocal()
         try:
-            existing_user = db.query(models.User).filter_by(email=email).first()
+            existing_user = (
+                db.query(models.User)
+                .filter(func.lower(models.User.email) == email)
+                .first()
+            )
             if existing_user:
-                return "user already exists"
+                return render_template(
+                    "signup.html",
+                    error="User already exists with this email. Please login.",
+                )
 
             user = models.User(email=email, password=password)
             db.add(user)
@@ -48,15 +59,23 @@ def signup():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        email = request.form.get("email")
-        password = request.form.get("password")
+        email = (request.form.get("email") or "").strip().lower()
+        raw_password = request.form.get("password") or ""
+        password = raw_password.strip()
         db = SessionLocal()
         try:
-            user = db.query(models.User).filter_by(email=email, password=password).first()
-            if user:
+            user = (
+                db.query(models.User)
+                .filter(func.lower(models.User.email) == email)
+                .first()
+            )
+            if user and (user.password == raw_password or user.password == password):
                 session["user"] = user.email
                 return redirect("/dashboard")
-            return "invalid credentials"
+            return render_template(
+                "login.html",
+                error="Invalid email or password. New here? Sign up first or check your password.",
+            )
         finally:
             db.close()
 

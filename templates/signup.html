@@ -12,6 +12,9 @@
         <p class="sub-text">
             Start your AI career journey
         </p>
+        {% if error %}
+        <p style="color: #ff6b6b; margin-bottom: 12px;">{{ error }}</p>
+        {% endif %}
 
         <form method="POST">
 
